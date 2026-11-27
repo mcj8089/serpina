@@ -1,0 +1,6 @@
+{
+  "name": "serpina",
+  "private": true,
+  "type": "module",
+  "description": "SERPINA: Emerald Serpent - original-asset remake of classic Snake (ES Modules, 2D Canvas). Dev: 一键启动.bat (port 8190)."
+}

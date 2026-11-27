@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SERPINA — Greenhouse Serpent · A Premium Snake Remake</title>
+  <meta name="description" content="SERPINA is a premium remake of the classic snake game, painted as a humid tropical greenhouse. Steer a living serpent through 54×40 mossy terrarium beds, gorge on fruit, survive boss lizards and climb the leaderboard — free in your browser, no download, no account." />
+  <meta name="keywords" content="serpina, snake game, classic snake remake, greenhouse snake game, browser arcade game, free snake online, 贪吃蛇, 网页贪吃蛇, 温室贪吃蛇, 蛇游戏, 经典复刻" />
+  <meta name="theme-color" content="#0B0B0B" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="author" content="Pipy Games" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://pipygames.com/games/serpina/" />
+
+  <!-- ============================ Open Graph ============================ -->
+  <meta property="og:type" content="game" />
+  <meta property="og:site_name" content="Pipy Games" />
+  <meta property="og:url" content="https://pipygames.com/games/serpina/" />
+  <meta property="og:title" content="SERPINA — Greenhouse Serpent · A Premium Snake Remake" />
+  <meta property="og:description" content="The classic snake, replanted in a hand-painted tropical greenhouse. Amber on ink-black, 54×40 beds, one living serpent, ten campaign levels and a boss that hunts back. Play free in your browser." />
+  <meta property="og:image" content="https://pipygames.com/games/serpina/assets/images/og-cover.jpg" />
+  <meta property="og:image:secure_url" content="https://pipygames.com/games/serpina/assets/images/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="An emerald serpent gliding through a brass-framed greenhouse terrarium" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="zh_CN" />
+
+  <!-- ============================ Twitter Card ============================ -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@pipygames" />
+  <meta name="twitter:creator" content="@pipygames" />
+  <meta name="twitter:title" content="SERPINA — Greenhouse Serpent · Free Browser Snake Remake" />
+  <meta name="twitter:description" content="One serpent. Fifty-four by forty mossy beds. Every fruit counts. The classic snake game, replanted in a painted greenhouse — free in your browser." />
+  <meta name="twitter:image" content="https://pipygames.com/games/serpina/assets/images/thumbnail.png" />
+  <meta name="twitter:image:alt" content="SERPINA: an emerald serpent eating its way through a painted greenhouse" />
+
+  <link rel="icon" href="assets/images/logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/images/thumbnail.png" />
+  <link rel="preload" as="image" href="assets/images/keyart.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!--
+    importmap · template parity with the 3D donors.
+    SERPINA is pure Canvas 2D and never imports "three": the mapping exists so the
+    shared tool-chain (build_web.py / verify.cjs) sees one project shape across the
+    catalogue. `lib/three.module.js` is a structural placeholder only.
+  -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./lib/three.module.js"
+    }
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "SERPINA",
+    "alternateName": "SERPINA: Greenhouse Serpent",
+    "url": "https://pipygames.com/games/serpina/",
+    "description": "A premium remake of the classic snake game set in a hand-painted tropical greenhouse terrarium. Grid-true 54x40 playfield, 100ms base tick, five fruits per speed-up, plus a ten-level campaign, powerups and a boss lizard.",
+    "genre": ["Arcade", "Snake", "Casual"],
+    "gameGenre": "Arcade snake",
+    "playMode": "SinglePlayer",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web browser",
+    "inLanguage": "en, zh",
+    "author": { "@type": "Organization", "name": "Pipy Games" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+
+<body data-screen="boot">
+  <div id="app">
+    <!-- ambient layers: paper grain + greenhouse vignette, never a flat fill -->
+    <div class="global-grain" aria-hidden="true"></div>
+    <div class="global-vignette" aria-hidden="true"></div>
+
+    <!-- ==================================================================
+         BOOT · pipygames.com → 健康游戏忠告 → serpent loading progress
+         ================================================================== -->
+    <section id="screen-boot" class="screen boot-screen is-active" role="status" aria-live="polite" aria-label="SERPINA is loading">
+      <div class="boot-bg" aria-hidden="true">
+        <div class="boot-glass"></div>
+        <div class="boot-beams"></div>
+        <div class="boot-ferns"></div>
+        <div class="boot-motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="boot-card">
+        <div class="boot-phase boot-phase-site">
+          <span class="boot-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round">
+              <path d="M13 44c0-9 10-9 10-17s-9-8-9-15 7-9 14-9 13 5 13 11"/>
+              <path d="M41 20c6 0 10 4 10 9 0 6-5 9-11 9h-6"/>
+              <circle cx="49" cy="27" r="1.6" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <p class="boot-site" id="boot-site">pipygames.com</p>
+          <p class="boot-kicker" id="boot-kicker" data-i18n="splash_kicker">PIPY GAMES PRESENTS</p>
+        </div>
+
+        <p class="boot-advice" id="boot-advice" data-i18n="splash_health">
+          Play in moderation. Long sessions tire the eyes — take a 20 minute break every hour.
+        </p>
+
+        <div class="boot-load">
+          <h1 class="boot-brand"><span class="brand-a">SERPINA</span><span class="brand-b" id="boot-brand-sub" data-i18n="splash_sub">GREENHOUSE SERPENT</span></h1>
+
+          <!-- serpent-shaped progress: the body strokes itself along a wavy path -->
+          <div class="serpent-gauge" id="boot-gauge" data-i18n-title="loading_assets">
+            <div class="serpent-track" aria-hidden="true">
+              <svg class="serpent-svg" viewBox="0 0 1000 120" preserveAspectRatio="none" focusable="false">
+                <path class="serpent-groove" id="serpentGroove" d="M26 60 C 92 6, 174 6, 244 60 S 396 116, 466 60 S 618 6, 688 60 S 840 116, 906 62 C 934 41, 958 36, 978 44" />
+                <path class="serpent-body" id="serpentBody" pathLength="1000" d="M26 60 C 92 6, 174 6, 244 60 S 396 116, 466 60 S 618 6, 688 60 S 840 116, 906 62 C 934 41, 958 36, 978 44" />
+                <path class="serpent-scales" id="serpentScales" d="M26 60 C 92 6, 174 6, 244 60 S 396 116, 466 60 S 618 6, 688 60 S 840 116, 906 62 C 934 41, 958 36, 978 44" />
+              </svg>
+              <span class="serpent-head" id="boot-head" aria-hidden="true">
+                <svg viewBox="0 0 46 34" fill="none" focusable="false">
+                  <path d="M4 18c0-8 8-14 19-14s20 5 20 13-9 13-20 13S4 25 4 18z" fill="currentColor" />
+                  <circle cx="30" cy="14" r="3.1" fill="#1a1206" />
+                  <circle cx="31" cy="13" r="1" fill="#ffe9a8" />
+                  <path class="tongue" d="M44 18h6l4-3M50 18l4 3" stroke="#e5544a" stroke-width="2.4" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="serpent-sheen" aria-hidden="true"></span>
+            </div>
+            <div class="gauge-meta">
+              <span class="gauge-label" id="boot-label" data-i18n="loading_assets">Warming the terrarium lamps</span>
+              <strong class="gauge-pct" id="boot-pct">0%</strong>
+            </div>
+          </div>
+
+          <p class="boot-tip" id="boot-tip" data-i18n="loading_tip_1">Tip: five fruits in and the serpent quickens its pace.</p>
+        </div>
+      </div>
+    </section>
+
+    <main id="screens">
+      <!-- ==================================================================
+           MENU
+           ================================================================== -->
+      <section id="screen-menu" class="screen menu-screen" aria-label="SERPINA main menu">
+        <div class="menu-bg" aria-hidden="true">
+          <img class="menu-keyart" src="assets/images/keyart.jpg" alt="" />
+          <div class="menu-keyart-zoom"></div>
+          <div class="menu-shade"></div>
+          <div class="menu-amber"></div>
+          <div class="menu-beams"></div>
+          <div class="menu-fern menu-fern-a"></div>
+          <div class="menu-fern menu-fern-b"></div>
+          <div class="menu-motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="menu-vignette"></div>
+        </div>
+
+        <header class="menu-top">
+          <div class="brand-lockup">
+            <span class="brand-seal" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+                <path d="M13 44c0-9 10-9 10-17s-9-8-9-15 7-9 14-9 13 5 13 11"/>
+                <path d="M41 20c6 0 10 4 10 9 0 6-5 9-11 9h-6"/>
+                <circle cx="49" cy="27" r="1.6" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <div class="brand-words">
+              <span class="brand-name">SERPINA</span>
+              <span class="brand-sub" data-i18n="splash_sub">GREENHOUSE SERPENT</span>
+            </div>
+          </div>
+
+          <div class="menu-stats">
+            <div class="stat">
+              <span data-i18n="menu_stat_best">Best</span>
+              <strong id="stat-best">0</strong>
+            </div>
+            <div class="stat">
+              <span data-i18n="menu_stat_length">Longest</span>
+              <strong id="stat-length">3</strong>
+            </div>
+            <div class="stat">
+              <span data-i18n="menu_stat_cleared">Beds cleared</span>
+              <strong id="stat-cleared">0 / 10</strong>
+            </div>
+            <div class="stat">
+              <span data-i18n="menu_stat_growth">Growth</span>
+              <strong id="stat-xp">Lv 1</strong>
+            </div>
+          </div>
+        </header>
+
+        <div class="menu-body">
+          <div class="menu-copy">
+            <p class="kicker" data-i18n="menu_kicker">A CLASSIC SNAKE, REPLANTED</p>
+            <h1 class="hero-title" aria-label="SERPINA">
+              <span class="title-line">SERPINA</span>
+              <span class="title-flourish" aria-hidden="true"><i></i><b>·</b><i></i></span>
+            </h1>
+            <p class="tagline" data-i18n="menu_tagline">Fifty-four by forty mossy beds. One amber serpent. Every fruit counts.</p>
+
+            <!-- mode picker -->
+            <div id="mode-picker" class="mode-picker" role="radiogroup" aria-label="Game mode">
+              <button type="button" class="mode-card is-active" data-mode="classic" role="radio" aria-checked="true">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                    <path d="M3 15c0-4 5-4 5-8s-4-3-4-1"/><path d="M8 15h6c3 0 5-2 5-5"/><circle cx="19.4" cy="9.4" r="1.5" fill="currentColor" stroke="none"/>
+                  </svg>
+                </span>
+                <span class="mode-name" data-i18n="mode_classic">Classic</span>
+                <span class="mode-desc" data-i18n="mode_classic_sub">100 ms tick · walls kill · endless</span>
+              </button>
+              <button type="button" class="mode-card" data-mode="campaign" role="radio" aria-checked="false">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                    <path d="M4 19V7l6 3 6-3 4 2v10l-4-2-6 3z"/><path d="M10 10v9"/>
+                  </svg>
+                </span>
+                <span class="mode-name" data-i18n="mode_campaign">Greenhouse Run</span>
+                <span class="mode-desc" data-i18n="mode_campaign_sub">10 painted levels · 2 boss lizards</span>
+              </button>
+              <button type="button" class="mode-card" data-mode="zen" role="radio" aria-checked="false">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                    <path d="M12 20c-5 0-8-3-8-7 0-5 5-8 8-11 3 3 8 6 8 11 0 4-3 7-8 7z"/><path d="M12 20V9"/>
+                  </svg>
+                </span>
+                <span class="mode-name" data-i18n="mode_zen">Zen Bed</span>
+                <span class="mode-desc" data-i18n="mode_zen_sub">Walls soft · no speed-up · grow slow</span>
+              </button>
+            </div>
+
+            <!-- nickname -->
+            <label class="field field-name" for="name-input">
+              <span class="field-label" data-i18n="menu_name">Nickname</span>
+              <span class="field-shell">
+                <input id="name-input" type="text" maxlength="16" autocomplete="off" spellcheck="false"
+                       data-i18n-ph="menu_name_ph" placeholder="Leave blank to enter as Guest" />
+                <span class="field-tick" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4 10-11"/></svg>
+                </span>
+              </span>
+            </label>
+
+            <div class="menu-actions">
+              <button type="button" id="btn-play" class="btn btn-amber btn-lg btn-block">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                    <path d="M4 12c3.6-4.9 7.6-6.9 12-6.9 3 0 5.4 1 4.8 3.4-.3 1.3-1.5 2-2.9 2.3 1.4.4 2.6 1.1 2.9 2.4.6 2.4-1.8 3.4-4.8 3.4-4.4 0-8.4-2-12-6.9z"/>
+                    <path d="M17 8.4l2.8-2.6M17 15.4l2.8 2.7"/>
+                  </svg>
+                </span>
+                <span class="btn-copy"><strong data-i18n="menu_play">Release the Serpent</strong><small data-i18n="menu_play_sub">Arrows / WASD to steer · Space to pause</small></span>
+              </button>
+
+              <div class="btn-row">
+                <button type="button" id="btn-board" class="btn btn-ghost">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                      <path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5.5a2.5 2.5 0 0 0 2.7 4M16 5h2.5a2.5 2.5 0 0 1-2.7 4"/><path d="M12 13v3M9 20h6M10 17h4l.6 3h-5.2z"/>
+                    </svg>
+                  </span>
+                  <span class="btn-copy"><strong data-i18n="menu_board">Leaderboard</strong></span>
+                </button>
+                <button type="button" id="btn-settings" class="btn btn-ghost">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/>
+                    </svg>
+                  </span>
+                  <span class="btn-copy"><strong data-i18n="menu_settings">Settings</strong></span>
+                </button>
+                <button type="button" id="btn-howto" class="btn btn-ghost">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="9" /><path d="M9.6 9.2a2.5 2.5 0 1 1 3.3 2.6c-.6.3-1 .9-1 1.6v.5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/>
+                    </svg>
+                  </span>
+                  <span class="btn-copy"><strong data-i18n="menu_howto">How to Play</strong></span>
+                </button>
+                <button type="button" id="btn-share" class="btn btn-ghost">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                      <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"/>
+                    </svg>
+                  </span>
+                  <span class="btn-copy"><strong data-i18n="menu_share">Share</strong></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="menu-side">
+            <div class="panel panel-levels">
+              <h3 class="panel-title"><span data-i18n="levels_title">Greenhouse Beds</span><small id="levels-progress">0 / 10</small></h3>
+              <div class="rope-divider" aria-hidden="true"></div>
+              <div id="level-select" class="level-select" role="list" aria-label="Campaign level select"></div>
+            </div>
+
+            <div class="panel panel-preview">
+              <h3 class="panel-title"><span data-i18n="board_title">Hall of Coils</span><small data-i18n="board_sub_short">Top runs</small></h3>
+              <div class="rope-divider" aria-hidden="true"></div>
+              <ol id="board-preview" class="board-list board-list-compact"></ol>
+              <p class="board-empty" id="board-preview-empty" data-i18n="board_empty">No runs yet — the ledger is clean moss.</p>
+            </div>
+
+            <p class="side-note" data-i18n="menu_foot">Every serpent, fruit and brass fitting in SERPINA is hand-painted original art.</p>
+          </aside>
+        </div>
+
+        <footer class="menu-foot">
+          <p class="menu-foot-line" data-i18n="menu_health">Play in moderation · take a break every 30 minutes.</p>
+          <p class="menu-keys" aria-hidden="true"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> · <kbd>WASD</kbd> · <kbd id="keys-space">SPACE</kbd></p>
+        </footer>
+      </section>
+
+      <!-- ==================================================================
+           GAME · stage + guide canvases + HUD
+           ================================================================== -->
+      <section id="screen-game" class="screen game-screen" aria-label="Greenhouse terrarium">
+        <div id="stage-frame" class="stage-frame">
+          <div class="stage-cradle" aria-hidden="true"><i class="cradle-pin pin-tl"></i><i class="cradle-pin pin-tr"></i><i class="cradle-pin pin-bl"></i><i class="cradle-pin pin-br"></i></div>
+          <canvas id="stage" aria-label="The serpent moving through the greenhouse terrarium"></canvas>
+          <canvas id="guide" aria-hidden="true"></canvas>
+          <div class="stage-edge" aria-hidden="true"></div>
+
+          <!-- tutorial affordances (canvas draws the art; these stay clickable) -->
+          <div id="tut-controls" class="tut-controls" hidden>
+            <button type="button" id="btn-tut-replay" class="btn btn-mini" data-i18n="tut_replay">Replay</button>
+            <button type="button" id="btn-tut-skip" class="btn btn-mini btn-quiet" data-i18n="tut_skip">Skip</button>
+          </div>
+        </div>
+
+        <header id="hud" class="hud">
+          <div class="hud-left">
+            <div class="hud-score">
+              <span class="hud-label" data-i18n="hud_score">Fruit</span>
+              <strong id="score">0</strong>
+            </div>
+            <div class="hud-chiprow">
+              <span id="level-pill" class="level-pill">Classic</span>
+              <span class="hud-chip"><span data-i18n="hud_speed">Pace</span><b id="hud-speed">100ms</b></span>
+              <span class="hud-chip"><span data-i18n="hud_length">Length</span><b id="hud-length">3</b></span>
+              <span class="hud-chip hud-chip-best"><span data-i18n="hud_best">Best</span><b id="hud-best">0</b></span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <button type="button" id="btn-pause" class="hud-btn" data-i18n-title="game_pause">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+              <span class="hud-btn-label" data-i18n="game_pause">Pause</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- vine growth progress -->
+        <div class="vine-wrap">
+          <div id="progress-vine" class="progress-vine" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-title="hud_progress">
+            <span class="vine-label" id="vine-label">0 / 8</span>
+            <span class="vine-track" aria-hidden="true">
+              <i class="vine-soil"></i>
+              <i class="vine-stem" id="vine-stem"></i>
+              <i class="vine-leaf leaf-a"></i>
+              <i class="vine-leaf leaf-b"></i>
+              <i class="vine-leaf leaf-c"></i>
+              <i class="vine-bud" id="vine-bud"></i>
+            </span>
+          </div>
+        </div>
+
+        <div id="buff-row" class="buff-row" aria-live="polite" aria-label="Active growth effects"></div>
+
+        <!-- segmented armored boss bar -->
+        <div id="boss-bar" class="boss-bar" hidden aria-hidden="true">
+          <span class="boss-crest" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 13c0-5 4-8 10-8s10 3 10 8-3 8-10 8S6 18 6 13z"/><path d="M11 12.5h.01M21 12.5h.01"/><path d="M13 21l-2 6M19 21l2 6"/>
+            </svg>
+          </span>
+          <div class="boss-inner">
+            <div class="boss-head-row">
+              <strong id="boss-name">Mire Tyrant</strong>
+              <span id="boss-phase" class="boss-phase">I</span>
+            </div>
+            <div class="boss-track">
+              <i id="boss-fill" class="boss-fill"></i>
+              <span class="boss-plates" aria-hidden="true"></span>
+              <span class="boss-notch notch-a" aria-hidden="true"></span>
+              <span class="boss-notch notch-b" aria-hidden="true"></span>
+              <span class="boss-sheen" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+
+        <p id="game-hint" class="game-hint" data-i18n="game_hint">Steer with the arrow keys — Space pauses.</p>
+
+        <!-- mobile / ?touch=1 four-way dpad -->
+        <div id="touch-pad" class="touch-pad" aria-label="Direction pad">
+          <button type="button" class="dpad dpad-up" data-dir="up" data-i18n-title="dir_up">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l6.5 9h-13z" /></svg>
+          </button>
+          <button type="button" class="dpad dpad-left" data-dir="left" data-i18n-title="dir_left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l9-6.5v13z" /></svg>
+          </button>
+          <span class="dpad-hub" aria-hidden="true"><i></i></span>
+          <button type="button" class="dpad dpad-right" data-dir="right" data-i18n-title="dir_right">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12l-9 6.5v-13z" /></svg>
+          </button>
+          <button type="button" class="dpad dpad-down" data-dir="down" data-i18n-title="dir_down">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19l-6.5-9h13z" /></svg>
+          </button>
+          <button type="button" id="dpad-action" class="dpad-action" data-i18n="dpad_pause">Pause</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         OVERLAYS
+         ====================================================================== -->
+    <!-- PAUSE -->
+    <div id="screen-pause" class="overlay screen-modal" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="panel panel-pause">
+        <p class="kicker" data-i18n="splash_sub">GREENHOUSE SERPENT</p>
+        <h2 id="pause-title" data-i18n="game_paused">The Serpent Rests</h2>
+        <div class="rope-divider" aria-hidden="true"></div>
+        <div class="mini-stats">
+          <div><span data-i18n="hud_score">Fruit</span><strong id="pause-score">0</strong></div>
+          <div><span data-i18n="hud_length">Length</span><strong id="pause-length">3</strong></div>
+          <div><span data-i18n="hud_speed">Pace</span><strong id="pause-speed">100ms</strong></div>
+        </div>
+        <div class="panel-actions">
+          <button type="button" id="btn-resume" class="btn btn-amber btn-block" data-i18n="game_resume">Resume</button>
+          <div class="btn-pair">
+            <button type="button" id="btn-restart" class="btn btn-ghost" data-i18n="game_restart">Restart</button>
+            <button type="button" id="btn-pause-tutorial" class="btn btn-ghost" data-i18n="settings_tutorial">Gameplay tutorial</button>
+          </div>
+          <div class="btn-pair">
+            <button type="button" id="btn-pause-share" class="btn btn-ghost" data-i18n="game_share">Share</button>
+            <button type="button" id="btn-quit" class="btn btn-quiet" data-i18n="game_home">Back to menu</button>
+          </div>
+        </div>
+        <p class="panel-hint" data-i18n="pause_hint">Space or P resumes; the greenhouse waits for you.</p>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="screen-results" class="overlay screen-modal" role="dialog" aria-modal="true" aria-labelledby="results-title">
+      <div class="panel panel-results">
+        <div class="results-head">
+          <div class="results-head-copy">
+            <p class="kicker" id="results-kicker" data-i18n="menu_kicker">A CLASSIC SNAKE, REPLANTED</p>
+            <h2 id="results-title" data-i18n="results_over">The Coil Unwinds</h2>
+          </div>
+          <span id="results-newbest" class="best-badge" hidden data-i18n="results_newbest">New personal best</span>
+        </div>
+
+        <div class="results-hero">
+          <div class="results-score-block">
+            <span class="hud-label" data-i18n="results_score">Fruit eaten</span>
+            <strong id="res-score">0</strong>
+          </div>
+          <div class="results-ring" id="res-ring" aria-hidden="true"><span id="res-ring-num">3</span></div>
+        </div>
+
+        <div class="rope-divider" aria-hidden="true"></div>
+
+        <div class="results-grid">
+          <div class="result-row" id="res-row-best"><span data-i18n="results_best">Best</span><strong id="res-best">0</strong></div>
+          <div class="result-row" id="res-row-length"><span data-i18n="results_length">Serpent length</span><strong id="res-length">3</strong></div>
+          <div class="result-row" id="res-row-level"><span data-i18n="results_level">Bed</span><strong id="res-level">1</strong></div>
+          <div class="result-row" id="res-row-mode"><span data-i18n="results_mode">Mode</span><strong id="res-mode">Classic</strong></div>
+          <div class="result-row" id="res-row-cause"><span data-i18n="results_cause">Fate</span><strong id="res-cause">—</strong></div>
+          <div class="result-row" id="res-row-rank"><span data-i18n="results_rank">Leaderboard rank</span><strong id="res-rank">—</strong></div>
+        </div>
+
+        <!-- rewarded-revive slot (ads bridge mounts a card here, else it stays empty) -->
+        <div id="revive-slot" class="revive-slot"></div>
+
+        <p class="stars-hint" id="results-tip" data-i18n="results_tip_1">Five fruits in and the serpent quickens — plan the turn before you need it.</p>
+
+        <div class="panel-actions results-actions">
+          <div class="btn-pair">
+            <button type="button" id="btn-again" class="btn btn-amber" data-i18n="results_replay">Run again</button>
+            <button type="button" id="btn-next-level" class="btn btn-ghost" data-i18n="results_next">Next bed</button>
+          </div>
+          <div class="btn-pair">
+            <button type="button" id="btn-results-share" class="btn btn-ghost" data-i18n="results_share">Share the run</button>
+            <button type="button" id="btn-results-board" class="btn btn-quiet" data-i18n="results_board">Leaderboard</button>
+          </div>
+          <button type="button" id="btn-results-home" class="btn btn-quiet btn-block" data-i18n="results_home">Back to menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div id="screen-board" class="overlay screen-modal" role="dialog" aria-modal="true" aria-labelledby="board-heading">
+      <div class="panel panel-board">
+        <header class="panel-head">
+          <div>
+            <p class="kicker" data-i18n="splash_sub">GREENHOUSE SERPENT</p>
+            <h2 id="board-heading" data-i18n="board_title">Hall of Coils</h2>
+          </div>
+          <button type="button" id="board-close" class="close-btn" data-i18n-aria="board_close" aria-label="Close leaderboard">×</button>
+        </header>
+        <p class="panel-sub" data-i18n="board_sub">Runs are filed by fruit eaten; the newest record slides in where it belongs.</p>
+        <div class="rope-divider" aria-hidden="true"></div>
+
+        <div class="board-head" aria-hidden="true">
+          <span class="board-no">NO</span>
+          <span class="board-name" data-i18n="board_col_name">Name</span>
+          <span class="board-mode" data-i18n="board_col_mode">Mode</span>
+          <span class="board-score" data-i18n="board_col_score">Score</span>
+        </div>
+        <div class="board-scroll">
+          <ol id="board-list" class="board-list"></ol>
+          <p class="board-empty" id="board-empty" data-i18n="board_empty">No runs yet — the ledger is clean moss.</p>
+        </div>
+
+        <div class="board-foot">
+          <button type="button" id="clear-board" class="btn btn-danger">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>
+              </svg>
+            </span>
+            <span class="btn-copy"><strong data-i18n="board_clear">Clear records</strong></span>
+          </button>
+          <p class="board-note" data-i18n="board_clear_note">Stored on this device only.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="screen-settings" class="overlay screen-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="panel panel-settings">
+        <header class="panel-head">
+          <div>
+            <p class="kicker" data-i18n="splash_sub">GREENHOUSE SERPENT</p>
+            <h2 id="settings-title" data-i18n="settings_title">Settings</h2>
+          </div>
+          <button type="button" id="settings-close" class="close-btn" aria-label="Close settings" data-i18n-aria="settings_close">×</button>
+        </header>
+
+        <section class="settings-section">
+          <h3 data-i18n="settings_audio">Sound</h3>
+          <label class="range-row" for="set-bgm">
+            <span class="range-label">
+              <svg class="range-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg>
+              <span data-i18n="settings_bgm">Music</span>
+            </span>
+            <input id="set-bgm" type="range" min="0" max="100" step="1" value="70" />
+            <output id="set-bgm-val" for="set-bgm">70%</output>
+          </label>
+          <label class="range-row" for="set-sfx">
+            <span class="range-label">
+              <svg class="range-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 10.5l4 4M20.5 10.5l-4 4"/></svg>
+              <span data-i18n="settings_sfx">Effects</span>
+            </span>
+            <input id="set-sfx" type="range" min="0" max="100" step="1" value="85" />
+            <output id="set-sfx-val" for="set-sfx">85%</output>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h3 data-i18n="settings_display">Display</h3>
+          <label class="select-row" for="set-quality">
+            <span data-i18n="settings_quality">Render quality</span>
+            <span class="select-shell">
+              <select id="set-quality">
+                <option value="auto" data-i18n="settings_quality_auto">Auto</option>
+                <option value="high" data-i18n="settings_quality_high">Lush</option>
+                <option value="balanced" data-i18n="settings_quality_balanced">Balanced</option>
+                <option value="fast" data-i18n="settings_quality_fast">Swift</option>
+              </select>
+            </span>
+          </label>
+          <div class="toggle-row">
+            <span class="toggle-copy">
+              <strong data-i18n="settings_shake">Screen shake</strong>
+              <small data-i18n="settings_shake_desc">Brass rattles on boss strikes. Turn off for a calmer picture.</small>
+            </span>
+            <button type="button" id="set-shake" class="toggle-btn" data-on="true" role="switch" aria-checked="true" data-i18n="set_on">On</button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3 data-i18n="settings_coach">Coaching</h3>
+          <div class="toggle-row">
+            <span class="toggle-copy">
+              <strong data-i18n="settings_tutorial">Gameplay tutorial</strong>
+              <small data-i18n="settings_tutorial_desc">Replay the painted step-by-step guide on the overlay canvas.</small>
+            </span>
+            <button type="button" id="btn-replay-tutorial" class="btn btn-mini btn-ghost" data-i18n="settings_tutorial_btn">Show again</button>
+          </div>
+        </section>
+
+        <button type="button" id="settings-done" class="btn btn-amber btn-block" data-i18n="settings_done">Done</button>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY (mirrors the original 操作指南 column, then extends it) -->
+    <div id="screen-howto" class="overlay screen-modal" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+      <div class="panel panel-howto">
+        <header class="panel-head">
+          <div>
+            <p class="kicker" data-i18n="splash_sub">GREENHOUSE SERPENT</p>
+            <h2 id="howto-title" data-i18n="howto_title">Instructions</h2>
+          </div>
+          <button type="button" id="howto-close-x" class="close-btn" aria-label="Close instructions">×</button>
+        </header>
+        <p class="panel-sub" data-i18n="howto_sub">The original rules, untouched: 54×40 beds, 100 ms per step, five fruits per speed-up, walls and your own body are fatal.</p>
+
+        <div class="howto-grid">
+          <article class="howto-card">
+            <span class="howto-num">01</span>
+            <h3 data-i18n="howto_1_title">Enter a name</h3>
+            <p data-i18n="howto_1_body">Type a nickname on the menu. Leave it blank and the ledger files you as Guest.</p>
+          </article>
+          <article class="howto-card">
+            <span class="howto-num">02</span>
+            <h3 data-i18n="howto_2_title">Steer</h3>
+            <p data-i18n="howto_2_body">Arrow keys or WASD turn the serpent — the snake cannot reverse into itself. On a phone, swipe anywhere or use the brass pad.</p>
+            <div class="key-cluster" aria-hidden="true">
+              <kbd class="kc kc-up">↑</kbd><kbd class="kc kc-left">←</kbd><kbd class="kc kc-down">↓</kbd><kbd class="kc kc-right">→</kbd>
+            </div>
+          </article>
+          <article class="howto-card">
+            <span class="howto-num">03</span>
+            <h3 data-i18n="howto_3_title">Pause</h3>
+            <p data-i18n="howto_3_body">Space (or P, or the brass pause button) freezes the greenhouse; press again to resume.</p>
+            <div class="key-cluster" aria-hidden="true"><kbd class="kc kc-space">SPACE</kbd></div>
+          </article>
+          <article class="howto-card">
+            <span class="howto-num">04</span>
+            <h3 data-i18n="howto_4_title">Eat and grow</h3>
+            <p data-i18n="howto_4_body">Each fruit is +1 score and +1 body segment. Every five fruits the tick shortens by 10 ms, down to 10 ms.</p>
+          </article>
+          <article class="howto-card">
+            <span class="howto-num">05</span>
+            <h3 data-i18n="howto_5_title">Death</h3>
+            <p data-i18n="howto_5_body">Hit the glass wall, a stone or your own coil and the run ends — classic mode has no second life.</p>
+          </article>
+          <article class="howto-card">
+            <span class="howto-num">06</span>
+            <h3 data-i18n="howto_6_title">Records</h3>
+            <p data-i18n="howto_6_body">Finished runs slide into the leaderboard by score. Clear records wipes the ledger on this device.</p>
+          </article>
+        </div>
+
+        <div class="panel-actions howto-actions">
+          <button type="button" id="btn-howto-tutorial" class="btn btn-ghost btn-block" data-i18n="howto_tutorial">Watch the animated guide</button>
+          <button type="button" id="howto-close" class="btn btn-amber btn-block" data-i18n="howto_close">Start slithering</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHARE host (ShareStudio mounts its panel here) -->
+    <div id="share-host" class="share-host"></div>
+
+    <!-- AD bridge host (rewarded revive / double score / interstitial) -->
+    <div id="overlay-ad" class="overlay screen-modal" role="dialog" aria-modal="true" aria-label="Advertisement">
+      <div class="ad-card">
+        <span class="ad-tag">AD</span>
+        <span class="ad-rings" aria-hidden="true"></span>
+        <p id="ad-text" data-i18n="ad_playing">Advertisement</p>
+      </div>
+    </div>
+
+    <!-- DOMAIN LOCK notice -->
+    <div id="overlay-domain" class="overlay screen-modal overlay-domain" role="dialog" aria-modal="true" aria-labelledby="domain-title">
+      <div class="panel panel-domain">
+        <p class="kicker">PIPY GAMES</p>
+        <h2 id="domain-title" data-i18n="domain_title">This copy is off the manifest</h2>
+        <p id="domain-body" class="domain-body" data-i18n="domain_body">SERPINA is licensed to run on localhost and pipygames.com. Redirecting you to the official greenhouse in 3…</p>
+        <p id="domain-host" class="domain-host"></p>
+        <button type="button" id="domain-go" class="btn btn-amber" data-i18n="domain_now">Take me there</button>
+      </div>
+    </div>
+
+    <div id="toast-host" class="toast-host" role="status" aria-live="polite"></div>
+
+    <div id="fatal" class="overlay screen-modal" role="alert">
+      <div class="fatal-box">
+        <h2 data-i18n="fatal_title">The greenhouse went dark</h2>
+        <p id="fatal-msg" data-i18n="fatal_msg">Something jammed the serpent. Reload to try again.</p>
+        <button type="button" id="fatal-reload" class="btn btn-amber" onclick="location.reload()" data-i18n="fatal_reload">Reload</button>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="noscript-panel">
+        <h1>SERPINA needs JavaScript</h1>
+        <p>This is a canvas arcade game: enable JavaScript in your browser, then reload the page. Nothing is uploaded — the serpent lives entirely on your device.</p>
+        <p>需要启用 JavaScript：本游戏为 Canvas 街机游戏，请在浏览器中开启 JavaScript 后重新载入。</p>
+      </div>
+    </noscript>
+  </div>
+
+  <script type="module" id="main" src="./src/main.js"></script>
+</body>
+</html>
